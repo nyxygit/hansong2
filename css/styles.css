@@ -1,0 +1,888 @@
+* { box-sizing: border-box; }
+
+:root {
+  --accent: #1db954;
+  --accent-hover: #1ed760;
+  --bg: #0d0d0f;
+  --bg-elev: #16161a;
+  --text: #f5f5f7;
+  --text-dim: #9a9aa3;
+  --border: #26262c;
+  --pinyin: #7fd1a0;
+  --saved: #ffd166;
+}
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(circle at 50% 0%, #1a1a20 0%, var(--bg) 60%);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ---------- Top bar ---------- */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  flex: 0 0 auto;
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: 0.5px;
+  font-weight: 800;
+  background: linear-gradient(90deg, #1db954, #7ee6a0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.auth-controls { display: flex; gap: 0.5rem; align-items: center; }
+
+.words-btn { display: inline-flex; align-items: center; gap: 0.45rem; }
+
+.words-count {
+  min-width: 1.4em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--border);
+  color: var(--text);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: background 0.15s;
+}
+
+.btn-secondary:hover { background: var(--bg-elev); }
+.btn-secondary:disabled { opacity: 0.35; cursor: default; }
+.btn-secondary.active {
+  background: var(--accent);
+  color: #000;
+  border-color: var(--accent);
+}
+
+/* ---------- Stage ---------- */
+
+.stage {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  min-height: 0;
+  min-width: 0;
+  padding: 0 1.5rem 1.5rem;
+}
+.player {
+  width: 100%;
+  max-width: 780px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+}
+
+/* ---------- Player header ---------- */
+
+.player-header {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.artwork-wrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  background: var(--bg-elev);
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.artwork { width: 100%; height: 100%; object-fit: cover; display: block; }
+.artwork:not([src]) { visibility: hidden; }
+
+.track-info { min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+
+.track-title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-artist {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Controls ---------- */
+
+.controls { display: flex; align-items: center; gap: 0.75rem; }
+
+.btn-round {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-size: 1.15rem;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn-round:hover { background: var(--bg-elev); }
+.btn-round:active { transform: scale(0.94); }
+
+.btn-play {
+  background: var(--accent);
+  color: #000;
+  width: 56px;
+  height: 56px;
+  font-size: 1.3rem;
+}
+
+.btn-play:hover { background: var(--accent-hover); }
+
+/* ---------- Progress bar ---------- */
+
+.progress {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.25rem;
+}
+
+.time {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  min-width: 42px;
+  text-align: center;
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  position: relative;
+  cursor: pointer;
+  touch-action: none;
+  transition: height 0.12s;
+}
+
+.progress-track:hover { height: 8px; }
+
+.progress-fill {
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  background: var(--accent);
+  border-radius: 3px;
+  width: 0%;
+  pointer-events: none;
+}
+
+.progress-thumb {
+  position: absolute;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  background: #fff;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  left: 0%;
+  opacity: 0;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+.progress-track:hover .progress-thumb { opacity: 1; }
+
+/* ---------- Lyric timing nudge ---------- */
+
+.sync-row {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: -0.6rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.sync-row[hidden] { display: none; }
+
+.sync-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-right: 0.15rem;
+}
+
+.sync-step {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.sync-step:hover { background: var(--bg-elev); color: var(--text); }
+
+.sync-value {
+  min-width: 3.6em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.sync-value.adjusted { color: var(--accent); }
+
+.sync-reset {
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 0.7rem;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  padding: 0.1rem 0.2rem;
+}
+
+.sync-reset[hidden] { display: none; }
+.sync-reset:hover { color: var(--text); }
+
+/* ---------- Lyrics ---------- */
+
+.lyrics {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 3rem 0.5rem;
+  /* Scrolling is animated in JS so it can retarget mid-flight; CSS smooth
+     scrolling would fight that animation. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.lyrics::-webkit-scrollbar { width: 8px; }
+.lyrics::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.lyric-line {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  /* JS sets --line-opacity by distance from the active line, so neighbouring
+     verses stay readable and the fade is gradual. */
+  opacity: var(--line-opacity, 0.35);
+  transition: opacity 0.55s ease, transform 0.45s ease, background 0.15s;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+}
+
+.lyric-text { flex: 1; min-width: 0; text-align: left; }
+
+.lyric-line.seekable { cursor: pointer; }
+.lyric-line.seekable:hover { background: var(--bg-elev); opacity: 0.75; }
+.lyric-line.active { transform: scale(1.02); }
+
+.study-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-dim);
+  font-size: 1.05rem;
+  cursor: pointer;
+  padding: 0.35rem 0.5rem;
+  border-radius: 8px;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+  flex: 0 0 auto;
+}
+
+.lyric-line:hover .study-btn { opacity: 1; }
+.study-btn:hover { background: var(--border); color: var(--text); }
+
+.chinese {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* Pinyin reading line, under the hanzi. One syllable per space, with a
+   little extra word spacing so the row stays readable at small sizes. */
+.pinyin {
+  font-size: clamp(0.85rem, 1.2vw, 1rem);
+  line-height: 1.45;
+  color: var(--pinyin);
+  margin-top: 0.1rem;
+  letter-spacing: 0.01em;
+  word-spacing: 0.15em;
+  opacity: 0.75;
+  transition: opacity 0.25s, color 0.25s;
+  overflow-wrap: anywhere;
+}
+
+.lyric-line.active .pinyin { opacity: 1; color: #a8e9c4; }
+
+/* Pinyin toggle: hide the row without re-rendering the lyrics. */
+.lyrics.hide-pinyin .pinyin { display: none; }
+
+/* Translation toggle: same trick for the English line. */
+.lyrics.hide-translation .translation { display: none; }
+
+/* Words saved from the study panel stand out while reading along. */
+.lyric-word.saved-word {
+  color: var(--saved);
+  background: rgba(255, 209, 102, 0.1);
+  border-radius: 3px;
+  padding: 0 0.05em;
+  margin: 0 -0.05em;
+  text-decoration: underline dotted rgba(255, 209, 102, 0.55);
+  text-underline-offset: 0.16em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Learning mode: no full pinyin line; only saved words get ruby pinyin. */
+.lyrics.learning-mode .pinyin { display: none; }
+
+.lyrics.learning-mode .lyric-word.saved-word {
+  /* Keep ruby annotation clean; the amber tint and background already mark it. */
+  text-decoration: none;
+}
+
+.lyric-word ruby {
+  ruby-position: over;
+  ruby-align: center;
+}
+
+.lyric-word rt {
+  font-size: 0.5em;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--pinyin);
+  letter-spacing: 0.01em;
+}
+
+.translation {
+  font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+  color: var(--text-dim);
+  margin-top: 0.35rem;
+  line-height: 1.4;
+}
+
+.lyric-line.active .translation { color: #d0d0d8; }
+
+.status {
+  color: var(--text-dim);
+  font-size: 1rem;
+  margin: 0;
+  text-align: center;
+}
+
+/* ---------- Modal shell ---------- */
+
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 2rem;
+  animation: fadeIn 0.15s ease;
+}
+
+.modal[hidden] { display: none; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-inner {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  max-width: 900px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+}
+
+.study-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.study-close:hover { background: var(--bg); }
+
+.study-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-right: 3rem;
+}
+
+.study-position { color: var(--text-dim); font-size: 0.85rem; }
+
+.study-hint {
+  margin: -0.75rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1.25rem 1.5rem;
+  padding: 1.25rem;
+  background: var(--bg);
+  border-radius: 12px;
+  min-height: 120px;
+}
+
+.word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+}
+
+/* A word can be saved from the study panel by clicking it. */
+.word.savable {
+  cursor: pointer;
+  padding: 0.3rem 0.45rem;
+  margin: -0.3rem -0.45rem;
+  border-radius: 10px;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.word.savable:hover { background: rgba(255, 255, 255, 0.05); }
+
+.word.savable:focus-visible {
+  outline: 2px solid var(--saved);
+  outline-offset: 2px;
+}
+
+.word.saved {
+  background: rgba(255, 209, 102, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 209, 102, 0.3);
+}
+
+.word.saved .word-chars { color: var(--saved); }
+
+.word-pinyin {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  min-height: 1.1em;
+}
+
+.word-chars {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.word-gloss {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  margin-top: 0.35rem;
+  text-align: center;
+  max-width: 160px;
+  line-height: 1.3;
+}
+
+.study-full { padding-top: 1rem; border-top: 1px solid var(--border); }
+
+.study-label {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.5rem;
+}
+
+.study-full-text { font-size: 1.15rem; line-height: 1.5; }
+
+/* ---------- Saved words panel ---------- */
+
+.words-inner { max-width: 760px; }
+
+.words-title {
+  margin: 0;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+}
+
+.words-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.words-empty {
+  color: var(--text-dim);
+  margin: 0;
+  line-height: 1.6;
+}
+
+.word-group {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.word-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.word-group-title { font-weight: 700; font-size: 0.98rem; }
+
+.word-group-artist {
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  margin-top: 0.1rem;
+}
+
+.word-group-count {
+  flex: 0 0 auto;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.word-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.saved-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.saved-main { flex: 1; min-width: 0; }
+
+.saved-line1 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.saved-hanzi { font-size: 1.4rem; font-weight: 700; }
+
+.saved-pinyin { color: var(--pinyin); font-size: 0.9rem; }
+
+.saved-gloss {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
+  line-height: 1.35;
+}
+
+.saved-remove {
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.saved-remove:hover { background: var(--border); color: var(--text); }
+
+.words-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Topbar center: playlist + reading toggles ---------- */
+
+.topbar-center {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  
+  .playlist-select {
+    background: var(--bg-elev);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    max-width: 320px;
+    min-width: 180px;
+    text-overflow: ellipsis;
+  }
+  
+  .playlist-select:focus { outline: 1px solid var(--accent); }
+  .playlist-select:disabled { opacity: 0.5; cursor: default; }
+  
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    cursor: pointer;
+    user-select: none;
+  }
+  
+  .toggle input { accent-color: var(--accent); cursor: pointer; }
+  .toggle:hover { color: var(--text); }
+
+  /* ---------- App body: sidebar + stage ---------- */
+
+.app-body {
+  flex: 1 1 auto;
+  display: flex;
+  min-height: 0;
+}
+
+.sidebar {
+  flex: 0 0 280px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.sidebar[hidden] { display: none; }
+
+.sidebar-header {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 1rem 1.25rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar-count {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  flex: 0 0 auto;
+  margin-left: 0.5rem;
+}
+
+.track-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.track-list::-webkit-scrollbar { width: 8px; }
+.track-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+.track-item {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1.25rem;
+  cursor: pointer;
+  transition: background 0.12s;
+  border-left: 3px solid transparent;
+}
+
+.track-item:hover { background: var(--bg-elev); }
+
+.track-item.active {
+  background: rgba(29, 185, 84, 0.1);
+  border-left-color: var(--accent);
+}
+
+.track-item.active .track-item-title {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.track-index {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.track-item.active .track-index {
+  color: var(--accent);
+}
+
+.track-item-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.track-item-title {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-item-artist {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Playlist loading state */
+.sidebar-status {
+  padding: 1rem 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+/* On narrow screens, hide the sidebar to keep the player usable */
+@media (max-width: 780px) {
+  .sidebar { display: none; }
+}
+
+/* Compact top bar: brand + auth on one row, controls on the next. */
+@media (max-width: 720px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem 1rem;
+  }
+
+  .brand { order: 1; }
+
+  .auth-controls {
+    order: 2;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .topbar-center {
+    order: 3;
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    gap: 0.75rem;
+  }
+
+  .playlist-select {
+    flex: 1 1 100%;
+    max-width: none;
+    min-width: 0;
+  }
+}
+
+/* Respect the OS reduced-motion setting: no lyric fades, instant jumps. */
+@media (prefers-reduced-motion: reduce) {
+  .lyric-line { transition: none; }
+  .lyrics { scroll-behavior: auto; }
+}

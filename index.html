@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HanSong</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3/dist/index.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1 class="brand">HanSong</h1>
+
+    <div class="topbar-center">
+      <select id="playlist-select" class="playlist-select" aria-label="Playlist">
+        <option value="">Select a playlist…</option>
+      </select>
+
+      <label class="toggle">
+        <input type="checkbox" id="translation-toggle" checked />
+        <span>Translations</span>
+      </label>
+
+      <label class="toggle">
+        <input type="checkbox" id="pinyin-toggle" checked />
+        <span>Pinyin</span>
+      </label>
+
+      <label class="toggle" title="Show pinyin only for the words you have saved">
+        <input type="checkbox" id="learning-toggle" />
+        <span>Learning mode</span>
+      </label>
+    </div>
+
+    <div class="auth-controls">
+      <button id="words-btn" class="btn-secondary words-btn" aria-label="Saved words">
+        Words <span id="words-count" class="words-count">0</span>
+      </button>
+      <button id="login-btn" class="btn-secondary">Log in with Spotify</button>
+      <button id="logout-btn" class="btn-secondary">Log out</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <aside class="sidebar" id="sidebar" hidden>
+      <div class="sidebar-header">
+        <span id="sidebar-title" class="sidebar-title">Playlist</span>
+        <span id="sidebar-count" class="sidebar-count"></span>
+      </div>
+      <ol id="track-list" class="track-list"></ol>
+    </aside>
+
+    <main class="stage">
+      <div class="player">
+        <div class="player-header">
+          <div class="artwork-wrap">
+            <img id="artwork" class="artwork" alt="" />
+          </div>
+
+          <div class="track-info">
+            <div id="track-title" class="track-title">Nothing playing</div>
+            <div id="track-artist" class="track-artist"></div>
+          </div>
+
+          <div class="controls">
+            <button id="prev-btn" class="btn-round" aria-label="Previous">⏮</button>
+            <button id="play-pause-btn" class="btn-round btn-play" aria-label="Play or pause">▶</button>
+            <button id="next-btn" class="btn-round" aria-label="Next">⏭</button>
+          </div>
+        </div>
+
+        <div class="progress">
+          <span id="time-current" class="time">0:00</span>
+          <div class="progress-track" id="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-thumb" id="progress-thumb"></div>
+          </div>
+          <span id="time-total" class="time">0:00</span>
+        </div>
+
+        <div class="sync-row" id="sync-row" hidden>
+          <span class="sync-label">Lyric timing</span>
+          <button id="sync-earlier" class="sync-step" type="button" title="Show lyrics earlier (shortcut: [)">earlier</button>
+          <span id="sync-value" class="sync-value">0 ms</span>
+          <button id="sync-later" class="sync-step" type="button" title="Show lyrics later (shortcut: ])">later</button>
+          <button id="sync-reset" class="sync-reset" type="button" title="Reset lyric timing">reset</button>
+        </div>
+
+        <section id="lyrics" class="lyrics"></section>
+      </div>
+    </main>
+  </div>
+
+  <div id="study-panel" class="modal" hidden>
+    <div class="modal-inner">
+      <button id="study-close" class="study-close" aria-label="Close">✕</button>
+
+      <div class="study-nav">
+        <button id="study-prev" class="btn-secondary">← Prev</button>
+        <span id="study-position" class="study-position"></span>
+        <button id="study-next" class="btn-secondary">Next →</button>
+      </div>
+
+      <p class="study-hint">Click a word to save it to your collection.</p>
+
+      <div id="study-breakdown" class="breakdown"></div>
+
+      <div class="study-full">
+        <div class="study-label">Full translation</div>
+        <div id="study-full-translation" class="study-full-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="words-panel" class="modal" hidden>
+    <div class="modal-inner words-inner">
+      <button id="words-close" class="study-close" aria-label="Close">✕</button>
+
+      <h2 class="words-title">Saved words</h2>
+      <div id="words-body" class="words-body"></div>
+
+      <div class="words-footer">
+        <button id="words-clear" class="btn-secondary">Clear all</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

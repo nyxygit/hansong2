@@ -1,0 +1,15 @@
+{
+  "name": "hansong",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Learn Chinese through Spotify — synced lyrics with simplified characters, pinyin and translations.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "stop": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/hansong.ps1 stop",
+    "status": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/hansong.ps1 status"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
